@@ -50,12 +50,20 @@ class DouyuUtils {
   }
 
   static void setDyDid(String dy_did) {
-    if (dy_did.isNotEmpty) {
+    if (dy_did.isNotEmpty && dy_did != _did) {
       _did = dy_did;
+      resetEncKey();
     }
   }
 
+  /// 清除加密key缓存，切换did/cookie后必须重新获取
+  static void resetEncKey() {
+    _encKey = {};
+  }
+
   static Future<Map<String, dynamic>> refreshCookie({String did = '', String ltp0 = '', String cookie = ''}) async {
+    // 登录前清除旧cookie/did获取的加密key，否则校验和新会话可能签名不一致
+    resetEncKey();
     setDyDid(did);
     // expired-> refresh
     bool cookieExpired = await _isCookieExpired(cookie);
@@ -72,6 +80,8 @@ class DouyuUtils {
   }
 
   static Future<String> getNewCookies({String did = '', String ltp0 = '', String cookie = ''}) async {
+    // 新cookie下发后旧加密key可能已失效
+    resetEncKey();
     // milliseconds not sec
     final t = DateTime.now().millisecondsSinceEpoch.toString();
     final query = <String, dynamic>{

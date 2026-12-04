@@ -34,9 +34,20 @@ jobs:
           fileName: keystore.jks
           encodedString: ${{ secrets.KEYSTORE_BASE64 }}
       - name: Create key.properties
+        env:
+          FIREBASE_JSON_BASE64: ${{ secrets.FIREBASE_JSON }}
+          FIREBASE_OPTIONS_DART_BASE64: ${{ secrets.FIREBASE_OPTIONS_DART }}
         run: |
-          echo "${{ secrets.FIREBASE_JSON }}" | base64 --decode > simple_live_app/android/app/google-services.json
-          echo "${{ secrets.FIREBASE_OPTIONS_DART }}" | base64 --decode > simple_live_app/lib/firebase_options.dart
+          if [ -n "$FIREBASE_JSON_BASE64" ]; then
+            echo "$FIREBASE_JSON_BASE64" | base64 --decode > simple_live_app/android/app/google-services.json
+          else
+            echo "FIREBASE_JSON 未配置，使用仓库内置的占位 google-services.json"
+          fi
+          if [ -n "$FIREBASE_OPTIONS_DART_BASE64" ]; then
+            echo "$FIREBASE_OPTIONS_DART_BASE64" | base64 --decode > simple_live_app/lib/firebase_options.dart
+          else
+            echo "FIREBASE_OPTIONS_DART 未配置，使用仓库内置的占位 firebase_options.dart"
+          fi
           echo "storeFile=${{ steps.android_keystore.outputs.filePath }}" > simple_live_app/android/key.properties
           echo "storePassword=${{ secrets.STORE_PASSWORD }}" >> simple_live_app/android/key.properties
           echo "keyPassword=${{ secrets.KEY_PASSWORD }}" >> simple_live_app/android/key.properties

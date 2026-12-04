@@ -314,7 +314,11 @@ class DouyuSite implements LiveSite {
       return;
     }
     if (map.containsKey('cookie')) {
-      _cookie = map['cookie'] as String;
+      var cookie = map['cookie'] as String;
+      if (cookie != _cookie) {
+        _cookie = cookie;
+        DouyuUtils.resetEncKey();
+      }
     }
     if (map.containsKey('dy_did')) {
       _dy_did = map['dy_did'] as String;
