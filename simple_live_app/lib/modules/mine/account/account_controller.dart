@@ -42,11 +42,15 @@ class AccountController extends GetxController {
             child: ListTile(
               leading: const Icon(Icons.account_circle_outlined),
               title: const Text("Web登录"),
-              subtitle: const Text("填写用户名密码登录"),
+              subtitle: const Text("在网页中登录，自动获取Cookie"),
               trailing: const Icon(Icons.chevron_right),
               onTap: () {
                 Get.back();
-                AppNavigator.toBiliBiliWebLogin(account: account);
+                if (account.siteId == Constant.kDouyu) {
+                  AppNavigator.toDouyuWebLogin(account: account);
+                } else {
+                  AppNavigator.toBiliBiliWebLogin(account: account);
+                }
               },
             ),
           ),

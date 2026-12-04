@@ -150,6 +150,7 @@ class MigrationService {
             isActive: false,
             supportCookieLogin: true,
             supportQRLogin: true,
+            supportWebLogin: true,
             createdAt: curTime,
             updatedAt: curTime),
         Account(
@@ -174,6 +175,15 @@ class MigrationService {
       LocalStorageService.instance.removeValue(LocalStorageService.kDouyuDyDid);
       LocalStorageService.instance.removeValue(LocalStorageService.kDouyuLTP0);
       LocalStorageService.instance.removeValue(LocalStorageService.kDouyinCookie);
+    }
+
+    // douyu 开启网页登录
+    if (curDBVer <= 10815) {
+      for (final ac in DBService.instance.getAllAccounts()) {
+        if (ac.siteId == Constant.kDouyu && !ac.supportWebLogin) {
+          await DBService.instance.addAccount(ac.copyWith(supportWebLogin: true));
+        }
+      }
     }
     LocalStorageService.instance.settingsBox.put(LocalStorageService.kHiveDbVer, curAppVer);
   }

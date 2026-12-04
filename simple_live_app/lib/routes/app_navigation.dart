@@ -35,6 +35,11 @@ class AppNavigator {
     Get.toNamed(RoutePath.kBiliBiliWebLogin, arguments: account);
   }
 
+  /// 跳转至斗鱼网页登录
+  static Future toDouyuWebLogin({required Account account}) async {
+    Get.toNamed(RoutePath.kDouyuWebLogin, arguments: account);
+  }
+
   /// 跳转至哔哩哔哩登录
   static Future toBiliBiliLogin() async {
     if (Platform.isAndroid || Platform.isIOS) {
